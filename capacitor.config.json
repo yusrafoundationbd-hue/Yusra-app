@@ -1,0 +1,12 @@
+{
+  "appId": "org.yusrafoundation.app",
+  "appName": "Yusra Foundation",
+  "webDir": "www",
+  "server": {
+    "url": "https://yusra-foundation-app.web.app",
+    "cleartext": false
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}

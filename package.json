@@ -1,0 +1,16 @@
+{
+  "name": "yusra-foundation-app",
+  "version": "1.0.0",
+  "description": "Yusra Foundation Organization Management System",
+  "scripts": {
+    "build": "echo ready"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/android": "^6.1.2",
+    "onesignal-cordova-plugin": "^5.2.6"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}

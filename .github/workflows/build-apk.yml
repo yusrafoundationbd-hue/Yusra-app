@@ -1,0 +1,68 @@
+name: Build Yusra Foundation Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install Capacitor & Plugins
+        run: npm install
+
+      - name: Add Android Platform
+        run: npx cap add android
+
+      - name: Apply App Icon & Status Bar Color
+        run: |
+          python3 - << 'PYEOF'
+          import os
+          from PIL import Image
+          if os.path.exists("icon.png"):
+              im = Image.open("icon.png").convert("RGBA")
+              sizes = {
+                  "mipmap-mdpi": 48,
+                  "mipmap-hdpi": 72,
+                  "mipmap-xhdpi": 96,
+                  "mipmap-xxhdpi": 144,
+                  "mipmap-xxxhdpi": 192
+              }
+              for folder, sz in sizes.items():
+                  d = f"android/app/src/main/res/{folder}"
+                  if os.path.exists(d):
+                      r = im.resize((sz, sz), Image.LANCZOS)
+                      r.save(f"{d}/ic_launcher.png")
+                      r.save(f"{d}/ic_launcher_round.png")
+                      r.save(f"{d}/ic_launcher_foreground.png")
+          PYEOF
+
+      - name: Sync Capacitor
+        run: npx cap sync android
+
+      - name: Build Android APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload Yusra-Foundation-App.apk
+        uses: actions/upload-artifact@v4
+        with:
+          name: Yusra-Foundation-App
+          path: android/app/build/outputs/apk/debug/app-debug.apk
