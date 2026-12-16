@@ -52,14 +52,11 @@ jobs:
                       r.save(f"{d}/ic_launcher_foreground.png")
           PYEOF
 
-
+      - name: Set Green Splash Color
+        run: |
           mkdir -p android/app/src/main/res/values-v31
-          printf "<?xml version="1.0" encoding="utf-8"?>
-<resources><color name="ic_launcher_background">#0D4806</color></resources>
-" > android/app/src/main/res/values/ic_launcher_background.xml
-          printf "<?xml version="1.0" encoding="utf-8"?>
-<resources><style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen"><item name="android:background">#0D4806</item><item name="android:windowSplashScreenBackground">#0D4806</item></style></resources>
-" > android/app/src/main/res/values-v31/styles.xml
+          echo '<?xml version="1.0" encoding="utf-8"?><resources><color name="ic_launcher_background">#0D4806</color></resources>' > android/app/src/main/res/values/ic_launcher_background.xml
+          echo '<?xml version="1.0" encoding="utf-8"?><resources><style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen"><item name="android:background">#0D4806</item><item name="android:windowSplashScreenBackground">#0D4806</item></style></resources>' > android/app/src/main/res/values-v31/styles.xml
       - name: Sync Capacitor
         run: npx cap sync android
 
