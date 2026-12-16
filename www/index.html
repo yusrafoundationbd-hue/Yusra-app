@@ -3616,6 +3616,7 @@ await window._loadScriptOnce("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1
 const canvas = await window.html2canvas(el, {
 scale: 2,
 useCORS: true,
+allowTaint: true,
 backgroundColor: "#FFFFFF",
 ignoreElements: (node) => node.classList && node.classList.contains("no-print")
 });
@@ -3626,42 +3627,50 @@ const hMm = Math.max(80, Math.round((canvas.height * wMm) / canvas.width));
 const pdf = new jsPDF({ orientation: hMm > wMm ? "p" : "l", unit: "mm", format: [wMm, hMm] });
 pdf.addImage(imgData, "PNG", 4, 4, wMm - 8, hMm - 8);
 const pdfBlob = pdf.output("blob");
+const pdfDataUri = pdf.output("datauristring");
 const pdfUrl = URL.createObjectURL(pdfBlob);
 session.pdfExportData = {
 filename: filename || "Yusra-Document.pdf",
 imgData,
 pdfUrl,
+pdfDataUri,
 pdfBlob
 };
 render();
-// Also try automatic download on standard browsers
-try { pdf.save(session.pdfExportData.filename); } catch(e) {}
-showToast("PDF তৈরি সম্পন্ন! ডাউনলোড বা শেয়ার করুন।");
+showToast("PDF তৈরি হয়েছে! নিচের বাটন থেকে সেভ বা শেয়ার করুন।");
 } catch (err) {
-showToast("সরাসরি PDF লোড ব্যর্থ হয়েছে, প্রিন্ট খোলা হচ্ছে...");
+showToast("ইন্টারনেট ছাড়া সরাসরি প্রিন্ট খোলা হচ্ছে...");
 try { window.print(); } catch(e) {}
 }
 };
-window.shareGeneratedPdf = async function() {
+window.downloadExportedFile = async function(kind) {
 const d = session.pdfExportData;
 if (!d) return;
+const isPng = kind === "png";
+const fname = isPng ? d.filename.replace(/\.pdf$/i, ".png") : d.filename;
+const dataUrl = isPng ? d.imgData : (d.pdfDataUri || d.pdfUrl);
 try {
-const file = new File([d.pdfBlob], d.filename, { type: "application/pdf" });
+const blob = isPng ? await (await fetch(d.imgData)).blob() : d.pdfBlob;
+const file = new File([blob], fname, { type: isPng ? "image/png" : "application/pdf" });
 if (navigator.canShare && navigator.canShare({ files: [file] })) {
-await navigator.share({ files: [file], title: d.filename });
-return;
-}
-if (navigator.share) {
-await navigator.share({ title: d.filename, text: "ইউসরা ফাউন্ডেশন ডকুমেন্ট" });
+await navigator.share({ files: [file], title: fname });
 return;
 }
 } catch(e) {}
+try {
 const a = document.createElement("a");
-a.href = d.pdfUrl;
-a.download = d.filename;
+a.href = dataUrl;
+a.download = fname;
 document.body.appendChild(a);
 a.click();
 a.remove();
+showToast(fname + " ডাউনলোড শুরু হয়েছে");
+} catch(e) {
+window.open(dataUrl, "_blank");
+}
+};
+window.shareGeneratedPdf = async function() {
+return window.downloadExportedFile("pdf");
 };
 function getMyDailyPrayers() {
 const u = getUser();
@@ -3746,9 +3755,9 @@ return `
 <img src="${d.imgData}" alt="Preview" class="max-h-56 w-auto object-contain rounded-xl shadow-sm" />
 </div>
 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-<a href="${d.pdfUrl}" download="${esc(d.filename)}" class="py-2.5 px-3 rounded-xl bg-deep text-white text-xs font-extrabold text-center shadow">PDF ডাউনলোড করুন</a>
+<button type="button" onclick="downloadExportedFile('pdf')" class="py-2.5 px-3 rounded-xl bg-deep text-white text-xs font-extrabold text-center shadow">PDF ডাউনলোড / সেভ</button>
 <button type="button" onclick="shareGeneratedPdf()" class="py-2.5 px-3 rounded-xl bg-emerald-600 text-white text-xs font-extrabold shadow">WhatsApp / ফোনে সেভ</button>
-<a href="${d.imgData}" download="${esc(pngName)}" class="py-2.5 px-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-xs font-bold text-center">ছবি (PNG) সেভ</a>
+<button type="button" onclick="downloadExportedFile('png')" class="py-2.5 px-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-xs font-bold text-center">ছবি (PNG) সেভ</button>
 <button type="button" onclick="session.pdfExportData=null;render();setTimeout(()=>window.print(),150);" class="py-2.5 px-3 rounded-xl bg-gray-100 text-deep text-xs font-bold">ব্রাউজার প্রিন্ট</button>
 </div>
 </div>
