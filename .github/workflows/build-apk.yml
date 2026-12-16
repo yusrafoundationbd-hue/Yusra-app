@@ -31,7 +31,7 @@ jobs:
 
       - name: Apply App Icon & Status Bar Color
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq python3-pil && python3 - << 'PYEOF'
+          sudo apt-get update -qq && sudo apt-get install -y -qq python3-pil && sudo apt-get update -qq && sudo apt-get install -y -qq python3-pil && python3 - << 'PYEOF'
           import os
           from PIL import Image
           if os.path.exists("icon.png"):
