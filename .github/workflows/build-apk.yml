@@ -50,6 +50,12 @@ jobs:
                       r.save(f"{d}/ic_launcher.png")
                       r.save(f"{d}/ic_launcher_round.png")
                       r.save(f"{d}/ic_launcher_foreground.png")
+          import glob
+          for sp in glob.glob("android/app/src/main/res/drawable*/splash.png"): Image.new("RGBA",(720,1280),(11,54,45,255)).save(sp)
+          st="android/app/src/main/res/values/styles.xml"
+          if os.path.exists(st):
+              t=open(st).read()
+              if "windowSplashScreenAnimatedIcon" not in t: open(st,"w").write(t.replace("</style>",'<item name="android:windowSplashScreenBackground">#0B362D</item><item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item></style>',1))
           PYEOF
 
       - name: Set Green Splash Color
