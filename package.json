@@ -6,8 +6,10 @@
     "build": "echo ready"
   },
   "dependencies": {
-    "@capacitor/core": "^6.1.2",
     "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/filesystem": "^6.0.4",
+    "@capacitor/share": "^6.0.4",
     "onesignal-cordova-plugin": "^5.2.6"
   },
   "devDependencies": {
